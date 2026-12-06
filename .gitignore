@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+artifacts/*
+!artifacts/.gitkeep
+data/*.csv
+.DS_Store
