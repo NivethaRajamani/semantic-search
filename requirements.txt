@@ -1,0 +1,15 @@
+# NLP
+gensim>=4.3.2
+scikit-learn>=1.3
+numpy
+scipy
+pandas>=2.0
+nltk>=3.8
+joblib
+# Web app
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+# Tests
+pytest>=8.0
+httpx>=0.27
