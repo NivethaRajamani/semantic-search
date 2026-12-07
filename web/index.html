@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic Help Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">Semantic Help Search</div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" id="t-search" aria-controls="p-search" aria-selected="true">Search</button>
+        <button role="tab" id="t-words" aria-controls="p-words" aria-selected="false" tabindex="-1">Unseen words</button>
+        <button role="tab" id="t-eval" aria-controls="p-eval" aria-selected="false" tabindex="-1">Evaluation</button>
+        <button role="tab" id="t-coll" aria-controls="p-coll" aria-selected="false" tabindex="-1">Collections</button>
+      </nav>
+      <div class="status" id="status" role="status"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner" hidden></div>
+
+    <!-- SEARCH -->
+    <section id="p-search" role="tabpanel" aria-labelledby="t-search">
+      <h1>Describe the problem the way you would say it.</h1>
+      <p class="lede">Articles are ranked by how close their meaning is to your words. Words that appear in both your question and an article are <mark>underlined</mark>, so you can see when meaning did the work.</p>
+
+      <form id="search-form" class="searchbox" autocomplete="off">
+        <label for="q" class="sr">Your question</label>
+        <input id="q" type="search" maxlength="500" placeholder="I forgot my password and cannot access my account" required>
+        <button type="submit" class="primary">Search</button>
+      </form>
+
+      <div class="controls">
+        <div class="field">
+          <span class="lbl" id="m-lbl">Method</span>
+          <div class="seg" role="radiogroup" aria-labelledby="m-lbl" id="method">
+            <button type="button" role="radio" data-m="compare" aria-checked="true">Compare all</button>
+            <button type="button" role="radio" data-m="word2vec" aria-checked="false">Word2Vec</button>
+            <button type="button" role="radio" data-m="fasttext" aria-checked="false">FastText</button>
+            <button type="button" role="radio" data-m="tfidf" aria-checked="false">TF-IDF</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="topk">Results per method: <output id="topk-out">5</output></label>
+          <input id="topk" type="range" min="1" max="20" value="5">
+        </div>
+        <div class="field">
+          <label class="lbl" for="coll">Search in</label>
+          <select id="coll"></select>
+        </div>
+      </div>
+
+      <div class="examples" id="examples" aria-label="Example questions"></div>
+      <div id="understood" class="understood" hidden></div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <!-- UNSEEN WORDS -->
+    <section id="p-words" role="tabpanel" aria-labelledby="t-words" hidden>
+      <h2>How each model handles words it never saw</h2>
+      <p class="lede">Word2Vec has no vector for a word that was missing from training. FastText builds one from the word's character pieces, so spelling variants and typos still land near the right neighbours.</p>
+      <form id="words-form" class="searchbox small" autocomplete="off">
+        <label for="w" class="sr">Text to check</label>
+        <input id="w" type="text" maxlength="300" placeholder="I am unable to recover my authentications" required>
+        <button type="submit" class="primary">Check words</button>
+      </form>
+      <div id="words-out"></div>
+    </section>
+
+    <!-- EVALUATION -->
+    <section id="p-eval" role="tabpanel" aria-labelledby="t-eval" hidden>
+      <h2>Retrieval quality on articles the models never saw</h2>
+      <p class="lede">Each query is the title of a held-out article. A result counts as relevant when it is in the same category as that article. The second table repeats the test after adding typos to the queries.</p>
+      <div class="inline-form">
+        <label class="lbl" for="eval-n">Queries</label>
+        <select id="eval-n"><option>200</option><option selected>300</option><option>500</option><option>1000</option></select>
+        <button id="eval-run" class="primary" type="button">Run evaluation</button>
+      </div>
+      <div id="eval-out"></div>
+    </section>
+
+    <!-- COLLECTIONS -->
+    <section id="p-coll" role="tabpanel" aria-labelledby="t-coll" hidden>
+      <h2>Search your own documents</h2>
+      <p class="lede">Upload a CSV and search it with the same models. A <code>content</code> or <code>text</code> column is enough; <code>title</code>, <code>category</code>, <code>keywords</code> and an id column are used when present. The word vectors were trained on the support knowledge base, so collections from other subjects work best after retraining: <code>python -m scripts.train --data your.csv</code>.</p>
+      <form id="upload-form" class="upload">
+        <div class="field"><label class="lbl" for="file">CSV file</label><input id="file" type="file" accept=".csv,text/csv" required></div>
+        <div class="field"><label class="lbl" for="cname">Name (optional)</label><input id="cname" type="text" maxlength="60" placeholder="Product manuals"></div>
+        <button type="submit" class="primary" id="upload-btn">Upload and index</button>
+      </form>
+      <div id="upload-msg" class="notice" role="status" hidden></div>
+      <div id="coll-list"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
